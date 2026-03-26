@@ -75,4 +75,4 @@ For detailed explanation of modules and flow, see `manual.txt`.
 
 ## Note
 
-This repository is public-safe and does not include private names, phone numbers, or real bot credentials.
+This repository is public-safe and does not include private names, phone numbers, or telegram bot credentials.
