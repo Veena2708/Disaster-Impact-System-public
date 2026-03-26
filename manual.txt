@@ -1,0 +1,228 @@
+DISASTER IMPACT SYSTEM - STUDENT MANUAL
+=======================================
+
+1) PROJECT SUMMARY
+------------------
+This project predicts disaster severity and shows emergency guidance.
+It is made as a student-level end-to-end system using:
+- ML model prediction
+- Rule-based guidance
+- Web UI simulation
+- Optional Telegram notification
+
+Severity levels:
+- Low
+- Medium
+- High
+
+
+2) WHAT USER DOES IN UI
+-----------------------
+On the main page, user selects:
+- Disaster type
+- Region/state
+- Season
+- Exposure/proximity
+
+Then clicks: Run Simulation
+
+System returns:
+- Severity result
+- Guidance steps
+- Estimated losses
+- Weather context
+
+If Telegram is enabled and severity is Medium/High,
+a coordinator alert can be sent.
+
+
+3) MAIN MODULES
+---------------
+A) backend/app.py
+- Flask routes
+- Prediction flow
+- Telegram alert sending
+- Weather and flood estimate integration
+
+B) shared/feature_enrichment.py
+- Adds region/season/weather features
+- Normalizes feature payload for model input
+
+C) expert_system/rules.py
+- Gives action guidance by severity + context
+
+D) model/severity_model.h5 + model/scaler.pkl
+- Trained model and scaler used at runtime
+
+E) backend/templates/index_floods.html
+- Frontend form + result rendering
+
+
+4) IMPORTANT ROUTES
+-------------------
+GET /
+- Opens the main UI
+
+POST /predict
+- Runs model prediction
+- Returns severity + probabilities + guidance
+
+POST /simulate
+- Simulation-style endpoint with enriched output
+
+GET /weather
+- Returns weather sample data by region/season
+
+GET /floods/estimate
+- Returns historical flood estimate for selected state
+
+
+5) DATASETS USED
+----------------
+A) dataset/disasterIND.csv
+- Historical disaster dataset
+
+B) dataset/India_Floods_Inventory_cleaned.csv
+- Historical floods records
+
+C) dataset/regional_contacts.csv
+- Coordinator mapping per region
+
+Note: This public copy uses anonymized coordinator details.
+
+
+6) HOW PREDICTION WORKS (DETAILED FLOW)
+----------------------------------------
+1. User selects disaster parameters in UI
+2. Frontend sends POST request to backend
+3. Backend enriches features:
+  - Region encoding
+  - Season influence
+  - Weather context simulation
+4. Features scaled using scaler.pkl
+5. severity_model.h5 predicts probabilities
+6. Highest probability → Severity class
+7. Expert system generates guidance
+8. Loss & flood estimates calculated
+9. Response rendered in UI
+10. Telegram alert triggered if configured
+
+
+7) HOW TO RUN LOCALLY
+---------------------
+Step 1: Install dependencies
+
+pip install -r requirements.txt
+
+Step 2: Start backend
+
+cd backend
+python app.py
+
+Step 3: Open browser
+
+http://localhost:5000
+
+
+8) TELEGRAM ALERT SETUP (OPTIONAL)
+----------------------------------
+In backend/app.py configure:
+- TELEGRAM_ENABLED
+- TELEGRAM_BOT_TOKEN
+- TELEGRAM_CHAT_IDS
+
+For public safety, placeholders are kept in this repository.
+Use your own values locally.
+
+
+9) COMMON ISSUES
+----------------
+Issue: No alert received
+Check:
+- TELEGRAM_ENABLED is True
+- Token is valid
+- Correct chat_id is set
+- Recipient has started bot chat
+- Severity is Medium/High
+
+Issue: UI loads but no results shown
+Check:
+- Flask server running
+- Browser console errors
+- Correct route endpoint (/predict or /simulate)
+
+Issue: App runs but prediction fails
+Check:
+- requirements installed
+- model files exist:
+  - model/severity_model.h5
+  - model/scaler.pkl
+
+Issue: Model gives wrong predictions
+Check:
+- Feature order consistency
+- Scaler/model mismatch
+- Missing feature enrichment
+
+
+10) STUDENT PRESENTATION POINTS
+-------------------------------
+You can explain your project in this order:
+1. Problem statement
+2. Input data used
+3. ML prediction pipeline
+4. Rule-based guidance layer
+5. Frontend simulation UI
+6. Alerting extension (Telegram)
+7. Security sanitization for public repo
+
+
+11) SECURITY NOTE
+-----------------
+This public folder is sanitized.
+It does not contain:
+- Real bot token
+- Real chat IDs
+- Real personal names/phone numbers/emails
+
+
+12) SYSTEM ARCHITECTURE
+-----------------------
+[Insert diagram]
+
+Flow:
+UI → Flask Backend → Feature Enrichment → Scaler → ML Model → Severity → Expert Rules → UI / Telegram Alert
+
+
+13) TECHNOLOGIES USED
+----------------------
+- Python
+- Flask
+- TensorFlow / Keras (.h5 model)
+- Scikit-learn (Scaler)
+- HTML / CSS
+- CSV datasets
+- Telegram Bot API (optional)
+
+
+14) PROJECT LIMITATIONS
+------------------------
+- Uses simulated weather data
+- Predictions depend on training dataset quality
+- Not a real-time government warning system
+- Telegram alerts are demonstration-only
+
+
+15) FUTURE ENHANCEMENTS
+------------------------
+- Real-time weather API integration
+- Live disaster feeds (IMD / NDMA)
+- SMS alerts instead of Telegram
+- GIS-based visualization (map UI)
+- Mobile application version
+- More disaster categories
+
+
+END
+---
+This is the student-friendly manual version.

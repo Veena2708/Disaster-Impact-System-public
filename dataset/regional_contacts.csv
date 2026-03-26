@@ -1,0 +1,30 @@
+Region,Contact_Name,Phone_Number,Role,Email
+Kerala,Coordinator_C,REDACTED_PHONE_C,Flood Response Chief,coordinator.c@example.org
+Maharashtra,Coordinator_A,REDACTED_PHONE_A,State Crisis Manager,coordinator.a@example.org
+Delhi,Coordinator_A,REDACTED_PHONE_A,Emergency Coordinator,coordinator.a@example.org
+Assam,Coordinator_B,REDACTED_PHONE_B,Flood Coordinator,coordinator.b@example.org
+TamilNadu,Coordinator_B,REDACTED_PHONE_B,State Disaster Chief,coordinator.b@example.org
+Gujarat,Coordinator_C,REDACTED_PHONE_C,State Crisis Head,coordinator.c@example.org
+Uttarakhand,Coordinator_C,REDACTED_PHONE_C,Mountain Crisis Head,coordinator.c@example.org
+Rajasthan,Coordinator_C,REDACTED_PHONE_C,State Crisis Head,coordinator.c@example.org
+AndamanNicobar,Coordinator_B,REDACTED_PHONE_B,Island Emergency Head,coordinator.b@example.org
+AndhraPradesh,Coordinator_C,REDACTED_PHONE_C,State Disaster Manager,coordinator.c@example.org
+ArunachalPradesh,Coordinator_A,REDACTED_PHONE_A,Emergency Response,coordinator.a@example.org
+Bihar,Coordinator_C,REDACTED_PHONE_C,Disaster Manager,coordinator.c@example.org
+Chhattisgarh,Coordinator_B,REDACTED_PHONE_B,Crisis Response,coordinator.b@example.org
+HimachalPradesh,Coordinator_B,REDACTED_PHONE_B,Mountain Emergency,coordinator.b@example.org
+JammuKashmir,Coordinator_C,REDACTED_PHONE_C,Emergency Coordinator,coordinator.c@example.org
+Jharkhand,Coordinator_A,REDACTED_PHONE_A,Disaster Manager,coordinator.a@example.org
+Karnataka,Coordinator_B,REDACTED_PHONE_B,State Emergency Head,coordinator.b@example.org
+MadhyaPradesh,Coordinator_C,REDACTED_PHONE_C,State Disaster Officer,coordinator.c@example.org
+Meghalaya,Coordinator_C,REDACTED_PHONE_C,Disaster Coordinator,coordinator.c@example.org
+Mizoram,Coordinator_A,REDACTED_PHONE_A,Emergency Manager,coordinator.a@example.org
+Nagaland,Coordinator_B,REDACTED_PHONE_B,State Emergency Head,coordinator.b@example.org
+Odisha,Coordinator_C,REDACTED_PHONE_C,Cyclone Response Chief,coordinator.c@example.org
+Puducherry,Coordinator_A,REDACTED_PHONE_A,UT Emergency Officer,coordinator.a@example.org
+Punjab,Coordinator_B,REDACTED_PHONE_B,Disaster Manager,coordinator.b@example.org
+Sikkim,Coordinator_A,REDACTED_PHONE_A,Mountain Emergency,coordinator.a@example.org
+Telangana,Coordinator_C,REDACTED_PHONE_C,Emergency Coordinator,coordinator.c@example.org
+Tripura,Coordinator_A,REDACTED_PHONE_A,State Emergency Head,coordinator.a@example.org
+UttarPradesh,Coordinator_B,REDACTED_PHONE_B,State Disaster Manager,coordinator.b@example.org
+WestBengal,Coordinator_A,REDACTED_PHONE_A,State Emergency Officer,coordinator.a@example.org
