@@ -4,3 +4,4 @@ scikit-learn
 flask
 tf-nightly
 requests
+gunicorn
