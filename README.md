@@ -1,78 +1,139 @@
-# Disaster Impact System
+# 🌍 Disaster Impact Prediction & Response System
 
-This is a student project that predicts disaster severity and gives basic emergency guidance.
-It combines ML prediction, rule-based guidance, weather context, and optional Telegram alerts.
+An AI-powered disaster impact simulation system that predicts disaster severity, estimates potential losses, and provides basic emergency response guidance.
 
-## Main Features
+The application combines machine learning, weather context, and a rule-based expert system to support disaster awareness and response planning.
 
-- Predicts severity as `Low`, `Medium`, or `High`
-- Simulates disaster impact for selected regions
-- Shows estimated deaths, injured, affected population, and damage
-- Displays weather context in results
-- Sends Telegram alert for `Medium`/`High` (if configured)
+## 🚀 Live Demo
 
-## Tech Stack
+**[Access Live Application](https://disaster-impact-system-public.onrender.com/)**
 
-- Python + Flask
-- TensorFlow/Keras
-- Pandas + NumPy
-- HTML/CSS/JavaScript
+**[View GitHub Repository](https://github.com/Veena2708/Disaster-Impact-System-public)**
 
-## Folder Structure
+## ✨ Features
+
+- **Disaster Severity Prediction:** Predicts disaster severity as Low, Medium, or High.
+- **Regional Impact Simulation:** Simulates disaster impact for selected regions.
+- **Impact Estimation:** Displays estimated deaths, injuries, affected population, and property damage.
+- **Weather Context:** Incorporates weather information into simulation results.
+- **Emergency Guidance:** Provides basic safety recommendations using a rule-based expert system.
+- **Telegram Alerts:** Supports optional notifications for Medium and High severity predictions.
+
+## 🛠️ Tech Stack
+
+| Category | Technologies |
+|---|---|
+| Programming Language | Python |
+| Backend | Flask |
+| Machine Learning | TensorFlow, Keras |
+| Data Processing | Pandas, NumPy |
+| Frontend | HTML, CSS, JavaScript |
+| Deployment | Render |
+| Production Server | Gunicorn |
+
+## 📂 Project Structure
 
 ```text
-disaster-impact-system-public/
+Disaster-Impact-System-public/
+│
 ├── backend/
 │   ├── app.py
-│   ├── static/weather_samples.json
-│   └── templates/index_floods.html
+│   ├── static/
+│   │   └── weather_samples.json
+│   └── templates/
+│       └── index_floods.html
+│
 ├── dataset/
 │   ├── disasterIND.csv
 │   ├── India_Floods_Inventory_cleaned.csv
 │   └── regional_contacts.csv
+│
+├── expert_system/
+│   └── rules.py
+│
 ├── model/
 │   ├── severity_model.h5
 │   └── scaler.pkl
-├── expert_system/rules.py
-├── shared/feature_enrichment.py
+│
+├── shared/
+│   └── feature_enrichment.py
+│
 ├── manual.txt
-└── requirements.txt
+├── requirements.txt
+└── README.md
 ```
 
-## How to Run
+## ⚙️ Installation & Local Setup
 
-1. Open terminal in project root
-2. Install dependencies:
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/Veena2708/Disaster-Impact-System-public.git
+```
+
+### 2. Navigate to the project directory
+
+```bash
+cd Disaster-Impact-System-public
+```
+
+### 3. Install dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-3. Start app:
+### 4. Run the application
 
 ```bash
 cd backend
 python app.py
 ```
 
-4. Open in browser:
+### 5. Open the application
+
+Visit:
 
 ```text
 http://localhost:5000
 ```
 
-## Telegram Alerts (Optional)
+## ☁️ Deployment
 
-To test Telegram locally with your own credentials:
+The application is deployed on **Render** using Gunicorn as the production application server.
 
-- Update token/chat IDs in `backend/app.py`
-- Set `TELEGRAM_ENABLED = True`
-- Restart server
+**Build Command:**
 
-## Documentation
+```bash
+pip install -r requirements.txt
+```
 
-For detailed explanation of modules and flow, see `manual.txt`.
+**Start Command:**
 
-## Note
+```bash
+cd backend && gunicorn app:app
+```
 
-This repository is public-safe and does not include private names, phone numbers, or telegram bot credentials.
+**Live URL:** https://disaster-impact-system-public.onrender.com/
+
+## 🔔 Optional Telegram Integration
+
+The project supports optional Telegram notifications for Medium and High severity predictions.
+
+Telegram integration requires configuring your own bot credentials. Keep private credentials out of public repositories.
+
+## 📖 Documentation
+
+Refer to [`manual.txt`](manual.txt) for additional information about the project modules and workflow.
+
+## 🎯 Project Objective
+
+To demonstrate how machine learning and rule-based expert systems can be integrated to simulate disaster impacts, estimate potential losses, and provide basic emergency response guidance.
+
+## 👩‍💻 Author
+
+**Veena Sahithi Gummidelli**
+
+- GitHub: [Veena2708](https://github.com/Veena2708)
+- Project Repository: [Disaster Impact System](https://github.com/Veena2708/Disaster-Impact-System-public)
+- Live Application: [Try the Project](https://disaster-impact-system-public.onrender.com/)
