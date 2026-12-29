@@ -19,7 +19,7 @@ No Telegram or other external notifications are sent.
 
 3. WORKFLOW
 Scenario inputs -> Flask validation -> 13-feature enrichment -> scaler ->
-Keras classifier -> severity class and rule-based discussion -> web results.
+Lightweight inference of Keras weights -> severity class and rule-based discussion -> web results.
 Historical records are displayed separately and never replace the assumptions.
 
 4. RUN

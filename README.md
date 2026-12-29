@@ -7,7 +7,7 @@ A portfolio project exploring how machine learning, environmental context, and a
 ## Features
 
 - Interactive scenario builder with disaster type, region, season, assumed intensity and hypothetical observer context.
-- Keras severity classification using the existing trained model and scikit-learn scaler.
+- Severity classification using the existing trained Keras model weights, lightweight NumPy inference and scikit-learn scaler.
 - Transparent illustrative scenario inputs and uncalibrated model class scores.
 - Bundled seasonal weather context (not live observations).
 - Separate historical flood records from the supplied India Floods Inventory; missing counts remain unknown.
@@ -21,7 +21,7 @@ flowchart LR
     A[Scenario inputs] --> B[Flask validation]
     B --> C[Feature enrichment]
     C --> D[StandardScaler]
-    D --> E[Keras classifier]
+    D --> E[NumPy inference of Keras weights]
     E --> F[Severity class and scores]
     F --> G[Rule-based discussion]
     G --> H[Web results]
@@ -37,7 +37,7 @@ The original model and scaler remain unchanged. The scaler records scikit-learn 
 
 ## Tech stack
 
-Python 3.12 · Flask · TensorFlow/Keras · scikit-learn · pandas · NumPy · HTML/CSS/JavaScript · Gunicorn
+Python 3.12 · Flask · NumPy · h5py · scikit-learn · pandas · HTML/CSS/JavaScript · Gunicorn. TensorFlow/Keras is optional for local equivalence verification, not required at runtime.
 
 ## Run locally
 
@@ -86,7 +86,18 @@ Example input for `POST /predict` (synthetic, not an event report):
 python -m unittest discover -s tests -v
 ```
 
-Ten API regression tests exercise malformed and oversized payloads, numeric validation, missing values, historical lookup, safe error responses, home/health routes and real inference with the original bundled model. These verify software behavior, not model predictive accuracy.
+Ten API regression tests and three lightweight-inference tests exercise malformed and oversized payloads, numeric validation, missing values, historical lookup, safe error responses, home/health routes and real inference with the original bundled model. These verify software behavior, not model predictive accuracy.
+
+### Free-tier inference
+
+The original H5 model and scaler are unchanged. The model has four Dense layers (ReLU, ReLU, ReLU, softmax). The runtime reads the exact existing weights with h5py and applies the equivalent float32 operations with NumPy; it does not import TensorFlow. On the review machine, the original ten-test TensorFlow run peaked at 664,752 KiB (~649 MiB), while the revised thirteen-test run peaked at 161,216 KiB (~157 MiB). These are local process peaks, not measured Render usage. A separate optional reference check matched scores within tolerance and class selections on 1,101 synthetic scaled feature vectors (maximum absolute score difference ~2.3e-6); this is not an accuracy benchmark.
+
+```bash
+python -m pip install -r requirements-reference.txt
+python scripts/check_model_equivalence.py
+```
+
+Install only `requirements.txt` on the hosting service.
 
 ## Render deployment
 
@@ -94,6 +105,7 @@ Ten API regression tests exercise malformed and oversized payloads, numeric vali
 
 Use the repository root for the service:
 
+- **Instance:** Free only (512 MB RAM; cold starts and usage limits apply).
 - **Python:** `3.12` (specified in `.python-version`; check for an overriding `PYTHON_VERSION` setting in the Render dashboard).
 - **Build:** `pip install -r requirements.txt`
 - **Start:** `gunicorn --workers 1 --threads 2 --timeout 120 --bind 0.0.0.0:$PORT backend.app:app`
@@ -103,7 +115,9 @@ Use the repository root for the service:
 
 ## Repository layout
 
-- `backend/` — API and web dashboard
+- `backend/` — API, web dashboard and lightweight inference
+- `scripts/check_model_equivalence.py` — optional Keras reference comparison
+- `requirements-reference.txt` — optional local reference dependencies
 - `shared/feature_enrichment.py` — weather/region/season feature enrichment
 - `expert_system/rules.py` — educational discussion prompts
 - `model/` — original trained artifacts
@@ -116,3 +130,4 @@ Use the repository root for the service:
 Reproduce training with documented provenance, validate performance on time-separated data, assess uncertainty and calibration, and independently evaluate whether live data supports a legitimate forecasting task. Any actual alerting system would need separate validation and appropriate authorization.
 
 **Author:** Veena Sahithi Gummidelli · [GitHub](https://github.com/Veena2708)
+

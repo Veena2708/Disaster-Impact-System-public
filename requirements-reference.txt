@@ -1,0 +1,3 @@
+# Optional local equivalence validation; do not install on the free web service.
+-r requirements.txt
+tensorflow==2.20.0

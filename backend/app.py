@@ -31,8 +31,8 @@ LOGGER = logging.getLogger(__name__)
 def load_artifacts():
     # Only deserialize the bundled, trusted repository artifacts; never user uploads.
     import pickle
-    import tensorflow as tf
-    model = tf.keras.models.load_model(MODEL_DIR / "severity_model.h5", compile=False)
+    from backend.lite_inference import DenseInference
+    model = DenseInference(MODEL_DIR / "severity_model.h5")
     with (MODEL_DIR / "scaler.pkl").open("rb") as source:
         scaler = pickle.load(source)
     if list(scaler.feature_names_in_) != SCALER_COLUMNS:
@@ -284,7 +284,7 @@ def run_model_inference(features: dict):
         FEATURE_TO_SCALER[key]: float(enriched[key]) for key in FEATURE_ORDER
     }], columns=SCALER_COLUMNS)
     scaled_features = scaler.transform(feature_frame)
-    probabilities = np.asarray(model(scaled_features, training=False))[0]
+    probabilities = np.asarray(model.predict(scaled_features))[0]
     if probabilities.shape != (3,) or not np.isfinite(probabilities).all() or (probabilities < 0).any() or not np.isclose(probabilities.sum(), 1.0, atol=0.001):
         raise RuntimeError("Invalid model output")
     severity_index = int(np.argmax(probabilities))
