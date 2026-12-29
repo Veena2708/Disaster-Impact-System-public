@@ -403,8 +403,9 @@
 <div class="container">
     <header class="header">
         <h1>Disaster Impact Simulation</h1>
-        <p>Estimate severity, expected losses, and immediate safety actions in a single view.</p>
+        <p>Explore hypothetical disaster scenarios using a trained severity classifier and bundled seasonal weather samples.</p>
     </header>
+    <section class="card" role="note" style="margin-bottom:16px;"><strong>Educational simulation only.</strong> Not a live alert, forecast, or emergency decision tool. Follow official advisories for real events.</section>
     <section class="card">
         <form id="simulationForm">
             <div class="form-grid">
@@ -460,18 +461,26 @@
                 <div class="field">
                     <label for="season">Season</label>
                     <select id="season" required>
-                        <option value="Monsoon">Monsoon (Jun-Sep)</option>
+                        <option value="Monsoon">Monsoon (sample month: August)</option>
                         <option value="Summer">Summer (Mar-May)</option>
                         <option value="Winter">Winter (Dec-Feb)</option>
                     </select>
                 </div>
 
                 <div class="field">
-                    <label for="exposure">Where are you?</label>
+                    <label for="exposure">Hypothetical observer</label>
                     <select id="exposure" required>
-                        <option value="Direct">I am in the middle of it</option>
-                        <option value="Nearby">It is happening nearby</option>
-                        <option value="Observer">I am checking for another person/area</option>
+                        <option value="Direct">Within scenario area</option>
+                        <option value="Nearby">Nearby community</option>
+                        <option value="Observer">Remote observer</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="intensity">Assumed intensity</label>
+                    <select id="intensity" required>
+                        <option value="emerging">Emerging</option>
+                        <option value="escalating" selected>Escalating</option>
+                        <option value="severe">Severe</option>
                     </select>
                 </div>
 
@@ -482,7 +491,7 @@
         </form>
     </section>
 
-    <section id="output" class="output-shell output-empty">Run a simulation to view results.</section>
+    <section id="output" class="output-shell output-empty" aria-live="polite">Run a simulation to view results.</section>
 </div>
 
 <script>
@@ -535,90 +544,6 @@ const seasonMonths = {
     Winter: 1
 };
 
-const exposureAdjustments = {
-    Direct: { extraDeaths: 45, extraInjured: 150, affectedFactor: 1.4, damageFactor: 1.3 },
-    Nearby: { extraDeaths: 10, extraInjured: 50, affectedFactor: 1.1, damageFactor: 1.05 },
-    Observer: { extraDeaths: 0, extraInjured: 0, affectedFactor: 0.6, damageFactor: 0.5 }
-};
-
-const severityClass = {
-    Low: "low",
-    Medium: "medium",
-    High: "high"
-};
-
-function estimateRisk(disasterKey, seasonKey, regionKey) {
-    let score = 0;
-
-    const disasterBase = {
-        Flood: 3,
-        Storm: 3,
-        Earthquake: 2,
-        Heatwave: 2,
-        ColdWave: 2,
-        Landslide: 2,
-        Drought: 1,
-        Wildfire: 2
-    };
-
-    score += disasterBase[disasterKey] || 1;
-
-    if (seasonKey === "Monsoon" && ["Flood", "Storm", "Landslide"].includes(disasterKey)) {
-        score += 1.5;
-    }
-    if (seasonKey === "Summer" && ["Heatwave", "Drought", "Wildfire"].includes(disasterKey)) {
-        score += 1.0;
-    }
-    if (seasonKey === "Winter" && disasterKey === "ColdWave") {
-        score += 1.0;
-    }
-
-    const density = regionProfiles[regionKey]?.densityFactor || 1.0;
-    if (density >= 1.5) {
-        score += 0.8;
-    } else if (density >= 1.2) {
-        score += 0.4;
-    }
-
-    if (["Earthquake", "Flood", "Storm"].includes(disasterKey) && density >= 1.3) {
-        score += 0.5;
-    }
-
-    if (score <= 2.5) {
-        return "Low";
-    }
-    if (score <= 4) {
-        return "Medium";
-    }
-    return "High";
-}
-
-const riskMultipliers = {
-    Low: 0.55,
-    Medium: 1.0,
-    High: 1.7
-};
-
-const form = document.getElementById("simulationForm");
-const simulateBtn = document.getElementById("simulateBtn");
-const output = document.getElementById("output");
-
-const iconSet = {
-    alert: "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 9v4\"/><path d=\"M12 17h.01\"/><path d=\"M10.29 3.86l-7.4 12.8A2 2 0 0 0 4.6 20h14.8a2 2 0 0 0 1.71-3.34l-7.4-12.8a2 2 0 0 0-3.42 0z\"/></svg>",
-    shield: "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3l7 4v5c0 5-3.5 8-7 9-3.5-1-7-4-7-9V7l7-4z\"/></svg>",
-    route: "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"6\" cy=\"6\" r=\"2\"/><circle cx=\"18\" cy=\"18\" r=\"2\"/><path d=\"M7.5 7.5l9 9\"/></svg>",
-    people: "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M17 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"3\"/><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\"/><path d=\"M16 3.13a3 3 0 0 1 0 5.75\"/></svg>",
-    drop: "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 2s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z\"/></svg>",
-    heat: "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M14 14.76V3\"/><path d=\"M14 14.76A4 4 0 1 1 10 18\"/><line x1=\"14\" y1=\"7\" x2=\"10\" y2=\"7\"/></svg>",
-    wind: "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 8h10a2 2 0 1 0-2-2\"/><path d=\"M3 12h14a2 2 0 1 1-2 2\"/><path d=\"M3 16h7a2 2 0 1 0-2 2\"/></svg>",
-    rain: "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M16 13v5\"/><path d=\"M8 13v5\"/><path d=\"M12 15v5\"/><path d=\"M20 12a4 4 0 0 0-8-2 4 4 0 0 0-6 4\"/></svg>",
-    copy: "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"9\" y=\"9\" width=\"13\" height=\"13\" rx=\"2\" ry=\"2\"/><path d=\"M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1\"/></svg>",
-    info: "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><line x1=\"12\" y1=\"16\" x2=\"12\" y2=\"12\"/><line x1=\"12\" y1=\"8\" x2=\"12.01\" y2=\"8\"/></svg>",
-    check: "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20 6L9 17l-5-5\"/></svg>"
-};
-
-const formatNumber = (value) => new Intl.NumberFormat("en-IN").format(value);
-
 const regionToState = {
     Kerala: "KERALA",
     Maharashtra: "MAHARASHTRA",
@@ -651,298 +576,117 @@ const regionToState = {
     WestBengal: "WEST BENGAL"
 };
 
-const normalizeState = (value) => {
-    return (value || "").toString().trim().replace(/\s+/g, " ").toUpperCase();
-};
 
-const getFloodEstimate = async (stateName) => {
-    if (!stateName) {
-        return null;
+const form = document.getElementById("simulationForm");
+const simulateBtn = document.getElementById("simulateBtn");
+const output = document.getElementById("output");
+const intensityFactors = {emerging: 0.65, escalating: 1, severe: 1.75};
+const proximity = {Direct: "in_zone", Nearby: "nearby", Observer: "monitoring"};
+const severityClass = {Low: "low", Medium: "medium", High: "high"};
+const formatNumber = value => Number.isFinite(value) ? new Intl.NumberFormat("en-IN").format(value) : "Not reported";
+const value = id => document.getElementById(id).value;
+
+// Keep server and dataset strings out of HTML interpolation.
+function element(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+}
+function card(title) {
+    const panel = element("div", "card");
+    panel.append(element("h2", "section-title", title));
+    output.append(panel);
+    return panel;
+}
+function stats(panel, rows) {
+    const grid = element("div", "stat-grid");
+    for (const [label, number] of rows) {
+        const stat = element("div", "stat");
+        stat.append(element("span", "", label), element("strong", "", number));
+        grid.append(stat);
     }
-    const url = `/floods/estimate?state=${encodeURIComponent(stateName)}`;
-    try {
-        const response = await fetch(url);
-        if (!response.ok) {
-            return null;
-        }
-        return await response.json();
-    } catch (error) {
-        return null;
-    }
-};
+    panel.append(grid);
+}
+async function requestJson(url, options = {}) {
+    const response = await fetch(url, {...options, signal: AbortSignal.timeout(60000)});
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(payload.error || "Server unavailable");
+    return payload;
+}
 
-const riskScale = {
-    Low: 32,
-    Medium: 64,
-    High: 92
-};
-
-form.addEventListener("submit", async (event) => {
+form.addEventListener("submit", async event => {
     event.preventDefault();
-
     simulateBtn.disabled = true;
     output.classList.remove("output-empty");
-    output.innerHTML = "Calculating scenario...";
-
-    const disasterKey = document.getElementById("disasterType").value;
-    const regionKey = document.getElementById("region").value;
-    const seasonKey = document.getElementById("season").value;
-    const exposureKey = document.getElementById("exposure").value;
-
-    const disaster = disasterProfiles[disasterKey];
-    const region = regionProfiles[regionKey];
-    const exposure = exposureAdjustments[exposureKey];
-
-    if (!disaster || !region) {
-        output.innerHTML = "Invalid selection. Please try again.";
-        simulateBtn.disabled = false;
-        return;
-    }
-
-    const inferredRisk = estimateRisk(disasterKey, seasonKey, regionKey);
-    const riskMultiplier = riskMultipliers[inferredRisk] || 1.0;
-
-    const base = disaster.base;
-    const scaledDeaths = Math.max(0, Math.round((base.deaths * riskMultiplier + exposure.extraDeaths) * region.densityFactor));
-    const scaledInjured = Math.max(0, Math.round((base.injured * riskMultiplier + exposure.extraInjured) * region.densityFactor));
-    const scaledAffected = Math.max(0, Math.round(base.affected * riskMultiplier * exposure.affectedFactor * region.densityFactor));
-    const scaledDamage = Math.max(0, Math.round(base.damage * riskMultiplier * exposure.damageFactor));
-
-    const requestBody = {
-        deaths: scaledDeaths,
-        injured: scaledInjured,
-        affected: scaledAffected,
-        damage: scaledDamage,
-        latitude: Number(region.lat.toFixed(4)),
-        longitude: Number(region.lon.toFixed(4)),
-        month: seasonMonths[seasonKey],
-        disaster_type_code: disaster.code,
-        region: regionKey,
-        disaster_type: disasterKey,
-        season: seasonKey,
-        exposure: exposureKey
-    };
-    const selectedState = regionToState[regionKey] || normalizeState(regionKey);
-    const floodPromise = disasterKey === "Flood" ? getFloodEstimate(selectedState) : Promise.resolve(null);
-    const weatherUrl = `/weather?region=${encodeURIComponent(regionKey)}&season=${encodeURIComponent(seasonKey)}`;
-
-    const weatherPromise = fetch(weatherUrl)
-        .then(async (response) => {
-            if (!response.ok) {
-                const fallback = await response.json().catch(() => ({}));
-                throw new Error(fallback.error || "Weather data unavailable");
-            }
-            return response.json();
-        })
-        .catch((error) => ({ error: error.message }));
-    const predictPromise = fetch("/predict", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(requestBody)
-    }).then(async (response) => {
-        const data = await response.json();
-        if (!response.ok) {
-            throw new Error(data.error || "Server error");
-        }
-        return data;
-    });
-
+    output.setAttribute("aria-busy", "true");
+    output.textContent = "Classifying hypothetical scenario…";
     try {
-        const [weatherResult, prediction, floodEstimate] = await Promise.all([weatherPromise, predictPromise, floodPromise]);
+        const disasterKey = value("disasterType");
+        const regionKey = value("region");
+        const seasonKey = value("season");
+        const intensity = value("intensity");
+        const disaster = disasterProfiles[disasterKey];
+        const region = regionProfiles[regionKey];
+        const factor = intensityFactors[intensity];
+        // Illustrative inputs, not estimated/predicted casualties. Observer location
+        // changes discussion prompts only, never the assumed total impact.
+        const scaled = Object.fromEntries(Object.entries(disaster.base).map(
+            ([key, base]) => [key, Math.round(base * factor * region.densityFactor)]
+        ));
+        const body = {...scaled, latitude: region.lat, longitude: region.lon,
+            month: seasonMonths[seasonKey], disaster_type_code: disaster.code,
+            proximity: proximity[value("exposure")]};
+        const historicalPromise = disasterKey === "Flood"
+            ? requestJson("/floods/estimate?state=" + encodeURIComponent(regionToState[regionKey])).catch(() => null)
+            : Promise.resolve(null);
+        const [prediction, historical] = await Promise.all([
+            requestJson("/predict", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)}),
+            historicalPromise,
+        ]);
+        output.replaceChildren();
 
-        const severity = prediction.severity || "Unknown";
-        const guidance = prediction.guidance || { message: "", action: "", steps: [] };
-        const cssClass = severityClass[severity] || "";
-        const gaugeValue = riskScale[inferredRisk] || 50;
+        const summary = card("Scenario classification");
+        summary.append(element("span", "badge " + (severityClass[prediction.severity] || ""), prediction.severity + " severity class"));
+        summary.append(element("p", "meta", prediction.notice));
+        stats(summary, Object.entries(prediction.probabilities).map(([label, score]) => [label + " model score", (Number(score) * 100).toFixed(1) + "%"]));
+        summary.append(element("p", "meta", "Model scores are not calibrated event probabilities. Classification uses the assumed impacts below."));
 
-        const stepsList = guidance.steps && guidance.steps.length
-            ? guidance.steps.map((step) => `
-                <li>
-                    <span class="icon">${iconSet.check}</span>
-                    <span>${step}</span>
-                </li>
-            `).join("")
-            : "<li><span class=\"icon\">" + iconSet.info + "</span><span>No action steps provided.</span></li>";
+        const assumptions = card("Assumed scenario inputs");
+        stats(assumptions, [["Deaths", formatNumber(body.deaths)], ["Injured", formatNumber(body.injured)],
+            ["People affected", formatNumber(body.affected)], ["Damage (thousand US$)", formatNumber(body.damage)]]);
+        assumptions.append(element("p", "meta", "Illustrative baseline × selected intensity × regional factor. These values are not model predictions."));
+        assumptions.append(element("p", "meta", "Observer selection changes discussion prompts only."));
 
-        const shareText = `Emergency update: ${disasterKey} in ${regionKey}. Severity: ${severity} (risk ${inferredRisk}). Action: ${guidance.action || "Follow official advice"}. Sent via Disaster Impact Simulation.`;
-        let lossData = {
-            deaths: requestBody.deaths,
-            injured: requestBody.injured,
-            affected: requestBody.affected,
-            damage: requestBody.damage
-        };
-        let lossNote = "";
-        if (floodEstimate && floodEstimate.found) {
-            const deaths = Number(floodEstimate.deaths || 0);
-            const injured = Number(floodEstimate.injured || 0);
-            const affected = Number(floodEstimate.affected ?? floodEstimate.displaced ?? 0);
-            const damageValue = Number(floodEstimate.damage_value || 0);
-            lossData = {
-                deaths,
-                injured,
-                affected,
-                damage: damageValue > 0 ? damageValue : requestBody.damage
-            };
-            const dateLabel = floodEstimate.start_date || "unknown date";
-            const stateLabel = floodEstimate.state || selectedState;
-            lossNote = `Most recent flood record: ${stateLabel} on ${dateLabel}`;
-            if (floodEstimate.damage_text) {
-                lossNote += ` • Damage: ${floodEstimate.damage_text}`;
+        const env = card("Model weather context");
+        const w = prediction.derived.weather;
+        stats(env, [["Temperature", w.temperature + " °C"], ["Humidity", w.humidity + "%"], ["Rainfall", w.rain_mm + " mm"], ["Wind", w.wind_kmph + " km/h"]]);
+        env.append(element("p", "meta", "Bundled sample or fallback for model proxy region " + prediction.derived.region + ", " + prediction.derived.season + ". Not live conditions; proxy may differ from selected state."));
+
+        if (disasterKey === "Flood") {
+            const record = card("Historical flood record");
+            if (historical && historical.found) {
+                record.append(element("p", "meta", historical.state + " · " + historical.start_date + " · Most recent dated matching entry in bundled inventory"));
+                stats(record, [["Reported deaths", formatNumber(historical.deaths)], ["Reported injured", formatNumber(historical.injured)], ["Reported displaced", formatNumber(historical.displaced)]]);
+                record.append(element("p", "meta", "Damage description: " + (historical.damage_text || "Not reported")));
+            } else {
+                record.append(element("p", "meta", "No matching dated record available."));
             }
-        }
-        const lossNoteHtml = lossNote ? `<p class="meta" style="margin:6px 0 0;">${lossNote}</p>` : "";
-
-
-        const maxValue = Math.max(lossData.deaths, lossData.injured, lossData.affected, lossData.damage, 1);
-        const bar = (value, color) => `
-            <div class="bar-row">
-                <div class="bar-track"><div class="bar-fill" style="width:${Math.round((value / maxValue) * 100)}%;background:${color};"></div></div>
-                <div class="bar-meta"><span>${formatNumber(value)}</span><span>${Math.round((value / maxValue) * 100)}%</span></div>
-            </div>
-        `;
-
-        let weatherHtml = "";
-        if (weatherResult && !weatherResult.error && weatherResult.metrics) {
-            const w = weatherResult.metrics;
-            weatherHtml = `
-                <div class="card" style="margin-top:20px;">
-                    <h3 class="section-title">Environmental Conditions</h3>
-                    <div class="weather-grid">
-                        <div class="weather-tile">
-                            <div class="icon">${iconSet.heat}</div>
-                            <strong>${w.temperature} C</strong>
-                            <div class="meta">Temperature</div>
-                        </div>
-                        <div class="weather-tile">
-                            <div class="icon">${iconSet.drop}</div>
-                            <strong>${w.humidity}%</strong>
-                            <div class="meta">Humidity</div>
-                        </div>
-                        <div class="weather-tile">
-                            <div class="icon">${iconSet.rain}</div>
-                            <strong>${w.rain_mm} mm</strong>
-                            <div class="meta">Rainfall</div>
-                        </div>
-                        <div class="weather-tile">
-                            <div class="icon">${iconSet.wind}</div>
-                            <strong>${w.wind_kmph} km/h</strong>
-                            <div class="meta">Wind speed</div>
-                        </div>
-                    </div>
-                    <div class="meta" style="margin-top:10px;">Simulation based on ${weatherResult.region} ${weatherResult.season} conditions.</div>
-                </div>
-            `;
-        } else if (weatherResult && weatherResult.error) {
-            weatherHtml = `<div class="card" style="margin-top:20px;"><strong>Weather data unavailable:</strong> ${weatherResult.error}</div>`;
+            record.append(element("p", "meta", "Historical context only. Not used to replace scenario inputs or predict a future flood."));
         }
 
-        // Telegram Alert Banner
-        let alertBanner = "";
-        if (prediction.alert_message) {
-            const alertColor = prediction.alert_sent ? "#1f8a53" : "#d85d28";
-            const alertIcon = prediction.alert_sent ? "✓" : "⚠";
-            alertBanner = `
-                <div class="card" style="margin-top:20px; background: ${alertColor}15; border-color: ${alertColor};">
-                    <div style="display:flex; align-items:center; gap:12px;">
-                        <span style="font-size:32px;">${alertIcon}</span>
-                        <div>
-                            <strong style="color:${alertColor}; font-size:16px;">${prediction.alert_message}</strong>
-                            <p class="meta" style="margin:4px 0 0;">Regional emergency coordinator has been alerted via Telegram Bot.</p>
-                        </div>
-                    </div>
-                </div>
-            `;
-        }
-
-        output.innerHTML = `
-            ${alertBanner}
-            <div class="summary-grid fade-in">
-                <div class="card">
-                    <h2 class="section-title">Severity Overview</h2>
-                    <div class="badges">
-                        <span class="badge ${cssClass}"><span class="icon">${iconSet.alert}</span>${severity} Severity</span>
-                        <span class="badge ${severityClass[inferredRisk] || ""}"><span class="icon">${iconSet.shield}</span>${inferredRisk} Risk</span>
-                    </div>
-                    <div class="gauge"><div class="gauge-fill" style="width:${gaugeValue}%;"></div></div>
-                    <p class="meta" style="margin-top:10px;">${guidance.message || ""}</p>
-                    <div class="stat-grid">
-                        <div class="stat"><span>Expected deaths</span><strong>${formatNumber(lossData.deaths)}</strong></div>
-                        <div class="stat"><span>Expected injured</span><strong>${formatNumber(lossData.injured)}</strong></div>
-                        <div class="stat"><span>People affected</span><strong>${formatNumber(lossData.affected)}</strong></div>
-                        <div class="stat"><span>Damage (k INR)</span><strong>${formatNumber(lossData.damage)}</strong></div>
-                    </div>
-                </div>
-                <div class="card">
-                    <h3 class="section-title">Immediate Guidance</h3>
-                    <div class="pill"><span class="icon">${iconSet.route}</span>${guidance.action || "Follow official advice"}</div>
-                    <ul class="list" style="margin-top:12px;">${stepsList}</ul>
-                </div>
-            </div>
-
-            <div class="card" style="margin-top:20px;">
-                <h3 class="section-title">Estimated Losses</h3>
-                ${lossNoteHtml}
-                <div class="bar-chart">
-                    <div>
-                        <div class="bar-meta"><span>Deaths</span><span>${formatNumber(lossData.deaths)}</span></div>
-                        ${bar(lossData.deaths, "#f55c4d")}
-                    </div>
-                    <div>
-                        <div class="bar-meta"><span>Injured</span><span>${formatNumber(lossData.injured)}</span></div>
-                        ${bar(lossData.injured, "#f2a74b")}
-                    </div>
-                    <div>
-                        <div class="bar-meta"><span>People affected</span><span>${formatNumber(lossData.affected)}</span></div>
-                        ${bar(lossData.affected, "#4b8bd1")}
-                    </div>
-                    <div>
-                        <div class="bar-meta"><span>Damage (k INR)</span><span>${formatNumber(lossData.damage)}</span></div>
-                        ${bar(lossData.damage, "#7c5ce3")}
-                    </div>
-                </div>
-            </div>
-
-            ${weatherHtml}
-
-            <div class="card" style="margin-top:20px;">
-                <details>
-                    <summary>Technical Details</summary>
-                    <table>
-                        <tr><th>Latitude</th><td>${requestBody.latitude}</td></tr>
-                        <tr><th>Longitude</th><td>${requestBody.longitude}</td></tr>
-                    </table>
-                </details>
-            </div>
-
-            <div class="card" style="margin-top:20px;">
-                <h3 class="section-title">Share Status With Family</h3>
-                <p class="meta">Copy this update if you have internet access.</p>
-                <div class="share-section">
-                    <textarea id="shareMessage" readonly>${shareText}</textarea>
-                    <button type="button" class="ghost-btn" id="copyShare"><span class="icon">${iconSet.copy}</span>Copy Message</button>
-                </div>
-            </div>
-        `;
-
-        const copyBtn = document.getElementById("copyShare");
-        const shareBox = document.getElementById("shareMessage");
-        if (copyBtn && shareBox) {
-            copyBtn.onclick = () => {
-                shareBox.select();
-                shareBox.setSelectionRange(0, shareBox.value.length);
-                try {
-                    document.execCommand("copy");
-                    copyBtn.textContent = "Copied!";
-                    setTimeout(() => copyBtn.textContent = "Copy Message", 1500);
-                } catch (err) {
-                    copyBtn.textContent = "Press Ctrl + C";
-                    setTimeout(() => copyBtn.textContent = "Copy Message", 1500);
-                }
-            };
-        }
+        const guidance = card("Preparedness discussion");
+        guidance.append(element("p", "", prediction.guidance.message), element("p", "pill", prediction.guidance.action));
+        const list = element("ul", "list");
+        for (const step of prediction.guidance.steps) list.append(element("li", "", step));
+        guidance.append(list);
+        const technical = card("Technical details");
+        technical.append(element("p", "meta", "Selected region: " + regionKey + " · Representative coordinates: " + body.latitude + ", " + body.longitude + " · Month: " + body.month));
+        technical.append(element("p", "meta", "No emergency notifications are sent."));
     } catch (error) {
-        output.innerHTML = `Could not complete simulation. ${error.message}`;
+        output.textContent = "Could not complete simulation. " + error.message;
     } finally {
+        output.setAttribute("aria-busy", "false");
         simulateBtn.disabled = false;
     }
 });
