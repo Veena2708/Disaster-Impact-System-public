@@ -90,7 +90,7 @@ Ten API regression tests exercise malformed and oversized payloads, numeric vali
 
 ## Render deployment
 
-Existing deployment: [Disaster Impact System](https://disaster-impact-system-public.onrender.com/) (the proposed revision has not been redeployed or verified there).
+**Hosted demo status:** Currently unavailable or unverified. Use the local instructions above until the Render service has been redeployed and its liveness and inference endpoints have been confirmed.
 
 Use the repository root for the service:
 
